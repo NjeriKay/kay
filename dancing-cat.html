@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dancing Cat in a Field</title>
+<title>Dancing Cats in a Field</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -11,6 +11,7 @@
     overflow: hidden;
     background: #87CEEB;
     font-family: sans-serif;
+    cursor: crosshair;
   }
 
   .scene {
@@ -19,7 +20,6 @@
     position: relative;
   }
 
-  /* Sky gradient */
   .sky {
     position: absolute;
     width: 100%;
@@ -27,7 +27,6 @@
     background: linear-gradient(to bottom, #4fc3f7 0%, #b3e5fc 60%, #e1f5fe 100%);
   }
 
-  /* Sun */
   .sun {
     position: absolute;
     top: 30px;
@@ -39,13 +38,11 @@
     box-shadow: 0 0 40px 15px #FFE066;
     animation: sunPulse 3s ease-in-out infinite;
   }
-
   @keyframes sunPulse {
     0%, 100% { box-shadow: 0 0 40px 15px #FFE066; }
-    50% { box-shadow: 0 0 60px 25px #FFE066; }
+    50%       { box-shadow: 0 0 60px 25px #FFE066; }
   }
 
-  /* Clouds */
   .cloud {
     position: absolute;
     background: white;
@@ -61,21 +58,17 @@
   .cloud-1 { width: 120px; height: 40px; top: 50px; left: -140px; animation: floatCloud 18s linear infinite; }
   .cloud-1::before { width: 60px; height: 60px; top: -30px; left: 20px; }
   .cloud-1::after  { width: 45px; height: 45px; top: -20px; left: 55px; }
-
   .cloud-2 { width: 90px; height: 30px; top: 90px; left: -110px; animation: floatCloud 25s linear infinite 6s; }
   .cloud-2::before { width: 45px; height: 45px; top: -22px; left: 15px; }
   .cloud-2::after  { width: 35px; height: 35px; top: -15px; left: 42px; }
-
   .cloud-3 { width: 100px; height: 35px; top: 35px; left: -120px; animation: floatCloud 20s linear infinite 12s; }
   .cloud-3::before { width: 50px; height: 50px; top: -25px; left: 18px; }
   .cloud-3::after  { width: 40px; height: 40px; top: -18px; left: 48px; }
-
   @keyframes floatCloud {
     from { transform: translateX(0); }
     to   { transform: translateX(calc(100vw + 200px)); }
   }
 
-  /* Ground / field */
   .field {
     position: absolute;
     bottom: 0;
@@ -85,7 +78,6 @@
     border-radius: 60% 60% 0 0 / 20% 20% 0 0;
   }
 
-  /* Flowers */
   .flowers {
     position: absolute;
     bottom: 38%;
@@ -95,7 +87,6 @@
     padding: 0 20px;
     pointer-events: none;
   }
-
   .flower {
     display: flex;
     flex-direction: column;
@@ -104,17 +95,11 @@
   }
   .flower:nth-child(even) { animation-delay: 0.5s; animation-direction: alternate-reverse; }
   .flower:nth-child(3n)   { animation-delay: 1s; }
-
   @keyframes sway {
     0%, 100% { transform: rotate(-5deg); }
     50%       { transform: rotate(5deg); }
   }
-
-  .petal-ring {
-    position: relative;
-    width: 28px;
-    height: 28px;
-  }
+  .petal-ring { position: relative; width: 28px; height: 28px; }
   .petal {
     position: absolute;
     width: 10px;
@@ -135,14 +120,8 @@
     transform: translate(-50%, -50%);
     z-index: 2;
   }
-  .stem {
-    width: 3px;
-    height: 30px;
-    background: #3a8c00;
-    border-radius: 2px;
-  }
+  .stem { width: 3px; height: 30px; background: #3a8c00; border-radius: 2px; }
 
-  /* Grass blades */
   .grass-row {
     position: absolute;
     bottom: 36%;
@@ -167,20 +146,28 @@
     50%       { transform: rotate(8deg); }
   }
 
-  /* ====== CAT ====== */
+  /* ====== CAT WRAPPER ====== */
   .cat-wrapper {
     position: absolute;
     bottom: 36%;
+    pointer-events: none;
+    animation: bounce 0.5s ease-in-out infinite alternate;
+  }
+  /* The initial center cat keeps its sidestep */
+  .cat-wrapper.center-cat {
     left: 50%;
     transform: translateX(-50%);
     animation: bounce 0.5s ease-in-out infinite alternate, sidestep 2s ease-in-out infinite;
   }
-
-  @keyframes bounce {
-    from { transform: translateX(-50%) translateY(0px); }
-    to   { transform: translateX(-50%) translateY(-14px); }
+  /* Clicked cats get random sidestep offsets via inline style */
+  .cat-wrapper.spawned {
+    animation: bounce 0.5s ease-in-out infinite alternate, sidestepSmall 1.5s ease-in-out infinite;
   }
 
+  @keyframes bounce {
+    from { bottom: 36%; }
+    to   { bottom: calc(36% + 14px); }
+  }
   @keyframes sidestep {
     0%   { margin-left: 0px; }
     25%  { margin-left: 30px; }
@@ -188,93 +175,90 @@
     75%  { margin-left: -30px; }
     100% { margin-left: 0px; }
   }
-
-  .cat {
-    position: relative;
-    width: 80px;
+  @keyframes sidestepSmall {
+    0%   { margin-left: 0px; }
+    25%  { margin-left: 18px; }
+    50%  { margin-left: 0px; }
+    75%  { margin-left: -18px; }
+    100% { margin-left: 0px; }
   }
 
-  /* Body */
+  /* pop-in for spawned cats */
+  @keyframes popIn {
+    0%   { transform: scale(0) rotate(-20deg); opacity: 0; }
+    60%  { transform: scale(1.2) rotate(5deg);  opacity: 1; }
+    100% { transform: scale(1) rotate(0deg);   opacity: 1; }
+  }
+  .cat-wrapper.spawned .cat { animation: popIn 0.4s ease-out forwards; }
+
+  .cat { position: relative; width: 80px; }
+
+  /* ---- body colours via CSS vars ---- */
+  .cat { --fur: #e0a070; --belly: #f5d5b0; --inner-ear: #f08080; --eye: #2d8a2d; --nose: #e06080; --mouth: #c04060; --whisker: #a06040; --tail-tip: #e0a070; }
+  .cat.black { --fur: #1a1a1a; --belly: #2e2e2e; --inner-ear: #8b3a3a; --eye: #ffcc00; --nose: #cc3366; --mouth: #993355; --whisker: #555; --tail-tip: #1a1a1a; }
+
   .cat-body {
     position: relative;
     width: 60px;
     height: 55px;
-    background: #e0a070;
+    background: var(--fur);
     border-radius: 40% 40% 50% 50%;
     margin: 0 auto;
     z-index: 2;
   }
-
-  /* Belly */
   .cat-belly {
     position: absolute;
     width: 34px;
     height: 30px;
-    background: #f5d5b0;
+    background: var(--belly);
     border-radius: 50%;
     bottom: 5px;
     left: 50%;
     transform: translateX(-50%);
   }
-
-  /* Head */
   .cat-head {
     position: relative;
     width: 52px;
     height: 46px;
-    background: #e0a070;
+    background: var(--fur);
     border-radius: 50% 50% 40% 40%;
     margin: 0 auto;
     z-index: 3;
     animation: headBob 0.5s ease-in-out infinite alternate;
   }
-
   @keyframes headBob {
     from { transform: rotate(-5deg); }
     to   { transform: rotate(5deg); }
   }
 
-  /* Ears */
   .cat-ear {
     position: absolute;
     width: 0;
     height: 0;
     border-left: 11px solid transparent;
     border-right: 11px solid transparent;
-    border-bottom: 22px solid #e0a070;
     top: -16px;
   }
-  .cat-ear.left  { left: 3px;  transform: rotate(-10deg); }
-  .cat-ear.right { right: 3px; transform: rotate(10deg); }
-
+  .cat-ear.left  { border-bottom: 22px solid var(--fur); left: 3px;  transform: rotate(-10deg); }
+  .cat-ear.right { border-bottom: 22px solid var(--fur); right: 3px; transform: rotate(10deg); }
   .cat-ear-inner {
     position: absolute;
     width: 0;
     height: 0;
     border-left: 6px solid transparent;
     border-right: 6px solid transparent;
-    border-bottom: 13px solid #f08080;
+    border-bottom: 13px solid var(--inner-ear);
     top: 5px;
     left: 50%;
     transform: translateX(-50%);
   }
 
-  /* Face */
-  .cat-face {
-    position: absolute;
-    width: 100%;
-    top: 18px;
-  }
-
-  .cat-eyes {
-    display: flex;
-    justify-content: space-around;
-    padding: 0 8px;
-  }
+  .cat-face { position: absolute; width: 100%; top: 18px; }
+  .cat-eyes { display: flex; justify-content: space-around; padding: 0 8px; }
   .cat-eye {
     width: 9px;
     height: 9px;
-    background: #2d8a2d;
+    background: var(--eye);
     border-radius: 50%;
     position: relative;
     animation: blink 4s ease-in-out infinite;
@@ -301,7 +285,6 @@
     left: 1px;
     z-index: 1;
   }
-
   @keyframes blink {
     0%, 90%, 100% { transform: scaleY(1); }
     95%            { transform: scaleY(0.1); }
@@ -311,48 +294,15 @@
     to   { transform: translateX(1px); }
   }
 
-  .cat-nose {
-    width: 8px;
-    height: 6px;
-    background: #e06080;
-    border-radius: 50% 50% 40% 40%;
-    margin: 3px auto 0;
-  }
+  .cat-nose { width: 8px; height: 6px; background: var(--nose); border-radius: 50% 50% 40% 40%; margin: 3px auto 0; }
+  .cat-mouth { display: flex; justify-content: center; gap: 3px; margin-top: 2px; }
+  .cat-mouth span { width: 7px; height: 4px; border: 2px solid var(--mouth); border-top: none; border-radius: 0 0 50% 50%; }
 
-  .cat-mouth {
-    display: flex;
-    justify-content: center;
-    gap: 3px;
-    margin-top: 2px;
-  }
-  .cat-mouth span {
-    width: 7px;
-    height: 4px;
-    border: 2px solid #c04060;
-    border-top: none;
-    border-radius: 0 0 50% 50%;
-  }
-
-  /* Whiskers */
-  .whiskers {
-    position: absolute;
-    top: 22px;
-    width: 100%;
-  }
-  .whisker-group {
-    position: absolute;
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-  }
+  .whiskers { position: absolute; top: 22px; width: 100%; }
+  .whisker-group { position: absolute; display: flex; flex-direction: column; gap: 3px; }
   .whisker-group.left  { left: -22px; align-items: flex-end; }
   .whisker-group.right { right: -22px; align-items: flex-start; }
-  .whisker {
-    width: 22px;
-    height: 1.5px;
-    background: #a06040;
-    border-radius: 1px;
-  }
+  .whisker { width: 22px; height: 1.5px; background: var(--whisker); border-radius: 1px; }
   .whisker-group.left  .whisker { transform-origin: right center; }
   .whisker-group.right .whisker { transform-origin: left center; }
   .whisker-group.left  .whisker:nth-child(1) { transform: rotate(10deg); }
@@ -360,76 +310,29 @@
   .whisker-group.right .whisker:nth-child(1) { transform: rotate(-10deg); }
   .whisker-group.right .whisker:nth-child(3) { transform: rotate(10deg); }
 
-  /* Arms / paws */
-  .cat-arms {
-    position: absolute;
-    top: 6px;
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-    z-index: 1;
-  }
-  .cat-arm {
-    width: 14px;
-    height: 28px;
-    background: #e0a070;
-    border-radius: 8px;
-  }
+  .cat-arms { position: absolute; top: 6px; width: 100%; display: flex; justify-content: space-between; z-index: 1; }
+  .cat-arm { width: 14px; height: 28px; background: var(--fur); border-radius: 8px; }
   .cat-arm.left  { transform-origin: top right;  animation: armLeft  0.5s ease-in-out infinite alternate; }
   .cat-arm.right { transform-origin: top left;   animation: armRight 0.5s ease-in-out infinite alternate; }
+  @keyframes armLeft  { from { transform: rotate(-50deg); } to { transform: rotate(10deg); } }
+  @keyframes armRight { from { transform: rotate(50deg);  } to { transform: rotate(-10deg); } }
 
-  @keyframes armLeft {
-    from { transform: rotate(-50deg); }
-    to   { transform: rotate(10deg); }
-  }
-  @keyframes armRight {
-    from { transform: rotate(50deg); }
-    to   { transform: rotate(-10deg); }
-  }
-
-  /* Legs */
-  .cat-legs {
-    display: flex;
-    justify-content: space-around;
-    padding: 0 6px;
-    position: relative;
-    z-index: 1;
-  }
-  .cat-leg {
-    width: 14px;
-    height: 22px;
-    background: #e0a070;
-    border-radius: 0 0 8px 8px;
-  }
+  .cat-legs { display: flex; justify-content: space-around; padding: 0 6px; position: relative; z-index: 1; }
+  .cat-leg { width: 14px; height: 22px; background: var(--fur); border-radius: 0 0 8px 8px; }
   .cat-leg.left  { animation: legLeft  0.5s ease-in-out infinite alternate; transform-origin: top center; }
   .cat-leg.right { animation: legRight 0.5s ease-in-out infinite alternate; transform-origin: top center; }
+  @keyframes legLeft  { from { transform: rotate(-20deg) translateY(-3px); } to { transform: rotate(20deg)  translateY(3px); } }
+  @keyframes legRight { from { transform: rotate(20deg)  translateY(3px);  } to { transform: rotate(-20deg) translateY(-3px); } }
 
-  @keyframes legLeft {
-    from { transform: rotate(-20deg) translateY(-3px); }
-    to   { transform: rotate(20deg)  translateY(3px); }
-  }
-  @keyframes legRight {
-    from { transform: rotate(20deg)  translateY(3px); }
-    to   { transform: rotate(-20deg) translateY(-3px); }
-  }
+  .paw { width: 16px; height: 9px; background: var(--belly); border-radius: 50%; margin-top: 1px; }
 
-  /* Paws */
-  .paw {
-    width: 16px;
-    height: 9px;
-    background: #f5d5b0;
-    border-radius: 50%;
-    margin-top: 1px;
-  }
-
-  /* Tail */
   .cat-tail {
     position: absolute;
     bottom: 10px;
     right: -12px;
     width: 10px;
     height: 45px;
-    background: #e0a070;
+    background: var(--fur);
     border-radius: 5px 5px 0 0;
     transform-origin: bottom center;
     animation: tailWag 0.4s ease-in-out infinite alternate;
@@ -442,40 +345,25 @@
     left: -4px;
     width: 18px;
     height: 18px;
-    background: #e0a070;
+    background: var(--tail-tip);
     border-radius: 50%;
   }
-
   @keyframes tailWag {
     from { transform: rotate(-35deg); }
     to   { transform: rotate(35deg); }
   }
 
-  /* Music notes */
-  .notes {
-    position: absolute;
-    top: -20px;
-    left: 50%;
-    transform: translateX(-50%);
-    pointer-events: none;
-  }
-  .note {
-    position: absolute;
-    font-size: 20px;
-    opacity: 0;
-    animation: floatNote 1.6s ease-in-out infinite;
-  }
+  .notes { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); pointer-events: none; }
+  .note { position: absolute; font-size: 20px; opacity: 0; animation: floatNote 1.6s ease-in-out infinite; }
   .note:nth-child(1) { left: -25px; animation-delay: 0s; }
   .note:nth-child(2) { left: 5px;   animation-delay: 0.5s; }
   .note:nth-child(3) { left: 25px;  animation-delay: 1s; }
-
   @keyframes floatNote {
-    0%   { opacity: 0; transform: translateY(0)   rotate(0deg); }
+    0%   { opacity: 0; transform: translateY(0)     rotate(0deg); }
     30%  { opacity: 1; }
     100% { opacity: 0; transform: translateY(-55px) rotate(20deg); }
   }
 
-  /* Stars / sparkles */
   .sparkle {
     position: absolute;
     width: 6px;
@@ -489,13 +377,11 @@
   .sparkle:nth-child(3) { top: 100px; left: 15%;  animation-delay: 0.8s; }
   .sparkle:nth-child(4) { top: 30px;  left: 70%;  animation-delay: 1.2s; }
   .sparkle:nth-child(5) { top: 80px;  left: 45%;  animation-delay: 0.6s; }
-
   @keyframes sparkleAnim {
     0%, 100% { opacity: 0; transform: scale(0) rotate(0deg); }
     50%       { opacity: 1; transform: scale(1.5) rotate(180deg); }
   }
 
-  /* Title */
   .title {
     position: absolute;
     top: 16px;
@@ -507,11 +393,82 @@
     text-shadow: 2px 2px 6px rgba(0,0,0,0.3);
     white-space: nowrap;
     letter-spacing: 1px;
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  /* ---- UI Controls ---- */
+  .controls {
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 10px;
+    z-index: 20;
+    pointer-events: all;
+  }
+  .btn {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 24px;
+    font-size: 0.95rem;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.25);
+    transition: transform 0.1s, box-shadow 0.1s;
+    user-select: none;
+  }
+  .btn:active { transform: scale(0.95); box-shadow: 0 1px 5px rgba(0,0,0,0.2); }
+  .btn-orange { background: #ff9f43; color: white; }
+  .btn-black  { background: #222; color: #FFD700; }
+  .btn-clear  { background: #ef5350; color: white; }
+
+  .hint {
+    position: absolute;
+    bottom: 68px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: rgba(255,255,255,0.85);
+    font-size: 0.85rem;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.4);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  /* click ripple */
+  .ripple {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.5);
+    pointer-events: none;
+    transform: translate(-50%, -50%) scale(0);
+    animation: rippleOut 0.5s ease-out forwards;
+    z-index: 5;
+  }
+  @keyframes rippleOut {
+    to { transform: translate(-50%, -50%) scale(3); opacity: 0; }
+  }
+
+  /* counter badge */
+  .counter {
+    position: absolute;
+    top: 60px;
+    right: 20px;
+    background: rgba(0,0,0,0.35);
+    color: white;
+    border-radius: 14px;
+    padding: 4px 12px;
+    font-size: 0.85rem;
+    pointer-events: none;
+    z-index: 10;
   }
 </style>
 </head>
 <body>
-<div class="scene">
+<div class="scene" id="scene">
   <div class="sky"></div>
   <div class="sun"></div>
 
@@ -519,9 +476,9 @@
   <div class="cloud cloud-2"></div>
   <div class="cloud cloud-3"></div>
 
-  <p class="title">🎵 Dancing Cat in the Field 🎵</p>
+  <p class="title">🎵 Dancing Cats in the Field 🎵</p>
+  <div class="counter" id="counter">🐱 1 cat</div>
 
-  <!-- Sparkles in the sky -->
   <div class="sparkle"></div>
   <div class="sparkle"></div>
   <div class="sparkle"></div>
@@ -529,122 +486,188 @@
   <div class="sparkle"></div>
 
   <div class="field"></div>
-
-  <!-- Grass -->
   <div class="grass-row" id="grass"></div>
-
-  <!-- Flowers -->
   <div class="flowers" id="flowers"></div>
 
-  <!-- THE CAT -->
-  <div class="cat-wrapper">
+  <!-- original orange cat -->
+  <div class="cat-wrapper center-cat" id="original-cat">
     <div class="notes">
-      <span class="note">♪</span>
-      <span class="note">♫</span>
-      <span class="note">♩</span>
+      <span class="note">♪</span><span class="note">♫</span><span class="note">♩</span>
     </div>
-
     <div class="cat">
-      <!-- Head -->
       <div class="cat-head">
         <div class="cat-ear left"><div class="cat-ear-inner"></div></div>
         <div class="cat-ear right"><div class="cat-ear-inner"></div></div>
         <div class="cat-face">
-          <div class="cat-eyes">
-            <div class="cat-eye"></div>
-            <div class="cat-eye"></div>
-          </div>
+          <div class="cat-eyes"><div class="cat-eye"></div><div class="cat-eye"></div></div>
           <div class="cat-nose"></div>
           <div class="cat-mouth"><span></span><span></span></div>
         </div>
         <div class="whiskers">
-          <div class="whisker-group left">
-            <div class="whisker"></div>
-            <div class="whisker"></div>
-            <div class="whisker"></div>
-          </div>
-          <div class="whisker-group right">
-            <div class="whisker"></div>
-            <div class="whisker"></div>
-            <div class="whisker"></div>
-          </div>
+          <div class="whisker-group left"><div class="whisker"></div><div class="whisker"></div><div class="whisker"></div></div>
+          <div class="whisker-group right"><div class="whisker"></div><div class="whisker"></div><div class="whisker"></div></div>
         </div>
       </div>
-
-      <!-- Body -->
       <div class="cat-body">
         <div class="cat-belly"></div>
-        <div class="cat-arms">
-          <div class="cat-arm left"></div>
-          <div class="cat-arm right"></div>
-        </div>
+        <div class="cat-arms"><div class="cat-arm left"></div><div class="cat-arm right"></div></div>
         <div class="cat-tail"></div>
       </div>
-
-      <!-- Legs -->
       <div class="cat-legs">
         <div class="cat-leg left"><div class="paw"></div></div>
         <div class="cat-leg right"><div class="paw"></div></div>
       </div>
     </div>
   </div>
+
+  <p class="hint">Click anywhere in the field — or use the buttons below!</p>
+
+  <div class="controls">
+    <button class="btn btn-orange" id="btn-orange">+ Orange Cat</button>
+    <button class="btn btn-black"  id="btn-black">+ Black Cat</button>
+    <button class="btn btn-clear"  id="btn-clear">Clear Cats</button>
+  </div>
 </div>
 
 <script>
-  // Generate grass blades
+  /* ---- scene setup ---- */
   const grass = document.getElementById('grass');
   for (let i = 0; i < 120; i++) {
-    const blade = document.createElement('div');
-    blade.className = 'blade';
-    blade.style.animationDelay = (Math.random() * 2) + 's';
-    blade.style.height = (14 + Math.random() * 16) + 'px';
-    grass.appendChild(blade);
+    const b = document.createElement('div');
+    b.className = 'blade';
+    b.style.animationDelay = (Math.random() * 2) + 's';
+    b.style.height = (14 + Math.random() * 16) + 'px';
+    grass.appendChild(b);
   }
 
-  // Generate flowers
   const flowerColors = [
-    ['#FF6B6B','#FF8E53'],
-    ['#a78bfa','#7c3aed'],
-    ['#f9a8d4','#ec4899'],
-    ['#FFA500','#FF6600'],
-    ['#fff176','#fbc02d'],
-    ['#80cbc4','#00897b'],
+    ['#FF6B6B','#FF8E53'], ['#a78bfa','#7c3aed'], ['#f9a8d4','#ec4899'],
+    ['#FFA500','#FF6600'], ['#fff176','#fbc02d'], ['#80cbc4','#00897b'],
   ];
-  const flowers = document.getElementById('flowers');
+  const flowersEl = document.getElementById('flowers');
   for (let i = 0; i < 18; i++) {
     const c = flowerColors[i % flowerColors.length];
-    const flowerEl = document.createElement('div');
-    flowerEl.className = 'flower';
-    flowerEl.style.animationDelay = (Math.random() * 2) + 's';
-
+    const fl = document.createElement('div');
+    fl.className = 'flower';
+    fl.style.animationDelay = (Math.random() * 2) + 's';
     const ring = document.createElement('div');
     ring.className = 'petal-ring';
-
-    // 6 petals around center
     for (let p = 0; p < 6; p++) {
       const petal = document.createElement('div');
       petal.className = 'petal';
-      const angle = p * 60;
-      const rad = angle * Math.PI / 180;
-      const tx = Math.cos(rad) * 9;
-      const ty = Math.sin(rad) * 9;
+      const angle = p * 60, rad = angle * Math.PI / 180;
       petal.style.background = c[0];
-      petal.style.transform = `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) rotate(${angle}deg)`;
+      petal.style.transform = `translate(calc(-50% + ${Math.cos(rad)*9}px), calc(-50% + ${Math.sin(rad)*9}px)) rotate(${angle}deg)`;
       ring.appendChild(petal);
     }
-
-    const center = document.createElement('div');
-    center.className = 'center-dot';
-    ring.appendChild(center);
-
-    const stem = document.createElement('div');
-    stem.className = 'stem';
-    stem.style.height = (22 + Math.random() * 18) + 'px';
-
-    flowerEl.appendChild(ring);
-    flowerEl.appendChild(stem);
-    flowers.appendChild(flowerEl);
+    const center = document.createElement('div'); center.className = 'center-dot'; ring.appendChild(center);
+    const stem = document.createElement('div'); stem.className = 'stem'; stem.style.height = (22 + Math.random() * 18) + 'px';
+    fl.appendChild(ring); fl.appendChild(stem); flowersEl.appendChild(fl);
   }
+
+  /* ---- cat factory ---- */
+  let catCount = 1;
+  const scene = document.getElementById('scene');
+  const counter = document.getElementById('counter');
+
+  function makeCatHTML(isBlack) {
+    return `
+      <div class="notes">
+        <span class="note">♪</span><span class="note">♫</span><span class="note">♩</span>
+      </div>
+      <div class="cat${isBlack ? ' black' : ''}">
+        <div class="cat-head">
+          <div class="cat-ear left"><div class="cat-ear-inner"></div></div>
+          <div class="cat-ear right"><div class="cat-ear-inner"></div></div>
+          <div class="cat-face">
+            <div class="cat-eyes"><div class="cat-eye"></div><div class="cat-eye"></div></div>
+            <div class="cat-nose"></div>
+            <div class="cat-mouth"><span></span><span></span></div>
+          </div>
+          <div class="whiskers">
+            <div class="whisker-group left"><div class="whisker"></div><div class="whisker"></div><div class="whisker"></div></div>
+            <div class="whisker-group right"><div class="whisker"></div><div class="whisker"></div><div class="whisker"></div></div>
+          </div>
+        </div>
+        <div class="cat-body">
+          <div class="cat-belly"></div>
+          <div class="cat-arms"><div class="cat-arm left"></div><div class="cat-arm right"></div></div>
+          <div class="cat-tail"></div>
+        </div>
+        <div class="cat-legs">
+          <div class="cat-leg left"><div class="paw"></div></div>
+          <div class="cat-leg right"><div class="paw"></div></div>
+        </div>
+      </div>`;
+  }
+
+  function spawnCat(xPx, isBlack) {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'cat-wrapper spawned';
+    // Place so cat is centred on click x
+    wrapper.style.left = xPx + 'px';
+    wrapper.style.transform = 'translateX(-50%)';
+    // Randomise phase so cats don't all move in sync
+    wrapper.style.animationDelay = (Math.random() * 2) + 's';
+    wrapper.innerHTML = makeCatHTML(isBlack);
+    scene.appendChild(wrapper);
+    catCount++;
+    updateCounter();
+    return wrapper;
+  }
+
+  function updateCounter() {
+    counter.textContent = `🐱 ${catCount} cat${catCount !== 1 ? 's' : ''}`;
+  }
+
+  function addRipple(x, y) {
+    const r = document.createElement('div');
+    r.className = 'ripple';
+    r.style.left = x + 'px';
+    r.style.top  = y + 'px';
+    scene.appendChild(r);
+    r.addEventListener('animationend', () => r.remove());
+  }
+
+  /* ---- click on field to spawn ---- */
+  // nextColor alternates: click spawns alternating orange/black
+  let nextIsBlack = false;
+
+  scene.addEventListener('click', (e) => {
+    // Ignore clicks on buttons
+    if (e.target.closest('.controls') || e.target.closest('.btn')) return;
+
+    const rect = scene.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+
+    // Only spawn in the lower 55% (the field area)
+    const fieldTopFraction = 0.45;
+    if (y / scene.offsetHeight < fieldTopFraction) return;
+
+    addRipple(x, y);
+    spawnCat(x, nextIsBlack);
+    nextIsBlack = !nextIsBlack;
+  });
+
+  /* ---- buttons ---- */
+  function randomFieldX() {
+    return 80 + Math.random() * (scene.offsetWidth - 160);
+  }
+
+  document.getElementById('btn-orange').addEventListener('click', () => {
+    spawnCat(randomFieldX(), false);
+  });
+
+  document.getElementById('btn-black').addEventListener('click', () => {
+    spawnCat(randomFieldX(), true);
+  });
+
+  document.getElementById('btn-clear').addEventListener('click', () => {
+    document.querySelectorAll('.cat-wrapper.spawned').forEach(el => el.remove());
+    catCount = 1;
+    updateCounter();
+  });
 </script>
 </body>
 </html>
